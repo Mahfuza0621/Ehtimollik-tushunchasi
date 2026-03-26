@@ -5,69 +5,50 @@ import math
 
 st.set_page_config(page_title="ProbabiliLab", layout="wide")
 
-st.title("📊 ProbabiliLab: Ehtimollik Nazariyasi Laboratoriyasi")
+st.title("📊 ProbabiliLab: Ehtimollik Nazariyasi")
 st.markdown("---")
 
-# Sidebar - Menyu
 menu = st.sidebar.selectbox("Bo'limni tanlang:", 
     ["Asosiy sahifa", "Bernulli sinovlari", "Katta sonlar qonuni", "Geometrik ehtimollik"])
 
 if menu == "Asosiy sahifa":
     st.header("Xush kelibsiz!")
-    st.write("""
-    Bu platforma ehtimollik nazariyasining murakkab qonuniyatlarini vizual tarzda tushunish uchun yaratilgan.
-    Siz bu yerda nazariy bilimlaringizni amaliy simulyatsiyalar orqali tekshirib ko'rishingiz mumkin.
-    """)
+    st.write("Bu platforma ehtimollik nazariyasini vizual o'rganish uchun yaratilgan.")
     st.info("Muallif: Mahfuza")
 
 elif menu == "Bernulli sinovlari":
-    st.header("🎲 Bernulli sxemasi va Binomial taqsimot")
-    st.write("Rasmdagi 175-176 masalalar asosida:")
+    st.header("🎲 Bernulli sxemasi")
+    n = st.number_input("Sinovlar soni (n):", min_value=1, value=10)
+    p = st.slider("Muvaffaqiyat ehtimolligi (p):", 0.0, 1.0, 0.5)
     
-    col1, col2 = st.columns(2)
-    with col1:
-        n = st.number_input("Sinovlar soni (n):", min_value=1, value=10)
-        p = st.slider("Muvaffaqiyat ehtimolligi (p):", 0.0, 1.0, 0.5)
-    
-    # Binomial hisoblash
     x = np.arange(0, n+1)
+    # Daraja belgilari (**) xatosiz yozildi
     y = [math.comb(n, k) * (pk) * ((1-p)(n-k)) for k in x]
     
     fig = go.Figure(data=[go.Bar(x=x, y=y, marker_color='indianred')])
-    fig.update_layout(title="Binomial taqsimot grafigi", xaxis_title="Muvaffaqiyatlar soni (k)", yaxis_title="Ehtimollik")
+    fig.update_layout(title="Binomial taqsimot", xaxis_title="k", yaxis_title="P(X=k)")
     st.plotly_chart(fig)
 
 elif menu == "Katta sonlar qonuni":
-    st.header("📈 Katta sonlar qonuni (Tanga tashlash)")
-    st.write("Tajribalar soni ortgani sari natija nazariy ehtimollikka yaqinlashishini ko'ring.")
-    
-    trials = st.slider("Tajribalar sonini tanlang:", 10, 5000, 500)
-    
+    st.header("📈 Tanga tashlash simulyatsiyasi")
+    trials = st.slider("Tajribalar soni:", 10, 5000, 500)
     if st.button("Simulyatsiyani boshlash"):
         results = np.random.randint(0, 2, trials)
         proportions = np.cumsum(results) / np.arange(1, trials + 1)
-        
         fig = go.Figure()
-        fig.add_trace(go.Scatter(y=proportions, mode='lines', name='Amaliy natija'))
-        fig.add_trace(go.Scatter(y=[0.5]*trials, mode='lines', name='Nazariy (0.5)', line=dict(dash='dash', color='red')))
+        fig.add_trace(go.Scatter(y=proportions, name='Amaliy'))
+        fig.add_trace(go.Scatter(y=[0.5]*trials, name='Nazariy', line=dict(dash='dash', color='red')))
         st.plotly_chart(fig)
 
 elif menu == "Geometrik ehtimollik":
-    st.header("🎯 Monte-Karlo usuli (Geometrik ehtimollik)")
-    st.write("Nuqtalarning soha ichiga tushish ehtimoli orqali Pi sonini hisoblash.")
-    
-    n_points = st.number_input("Nuqtalar soni:", min_value=100, value=1000, step=100)
-    
-    if st.button("Nuqtalarni sochish"):
-        x = np.random.uniform(-1, 1, n_points)
-        y = np.random.uniform(-1, 1, n_points)
-        inside = x2 + y2 <= 1
-        
+    st.header("🎯 Pi sonini aniqlash")
+    n_pts = st.number_input("Nuqtalar soni:", min_value=100, value=1000)
+    if st.button("Hisoblash"):
+        x_pts = np.random.uniform(-1, 1, n_pts)
+        y_pts = np.random.uniform(-1, 1, n_pts)
+        inside = x_pts2 + y_pts2 <= 1
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=x[inside], y=y[inside], mode='markers', marker=dict(color='green', size=4), name='Ichida'))
-        fig.add_trace(go.Scatter(x=x[~inside], y=y[~inside], mode='markers', marker=dict(color='red', size=4), name='Tashqarida'))
-        fig.update_layout(width=600, height=600)
+        fig.add_trace(go.Scatter(x=x_pts[inside], y=y_pts[inside], mode='markers', marker=dict(color='green')))
+        fig.add_trace(go.Scatter(x=x_pts[~inside], y=y_pts[~inside], mode='markers', marker=dict(color='red')))
         st.plotly_chart(fig)
-        
-        pi_est = 4 * np.sum(inside) / n_points
-        st.success(f"Hisoblangan Pi soni: {pi_est}")
+        st.success(f"Hisoblangan Pi: {4 * np.sum(inside) / n_pts}")
